@@ -38,7 +38,7 @@ func GetRouteStops(rc string) model.RouteStops {
 func UpdateRouteStops(ctx context.Context) error {
 	var routeCodes []string
 	if err := DB_CONTENT.SelectContext(ctx, &routeCodes, "SELECT DISTINCT rc FROM routes WHERE still_exists = 1"); err != nil {
-		return fmt.Errorf("lettura dei percorsi attivi: %w", err)
+		return fmt.Errorf("Lettura dei percorsi attivi: %w", err)
 	}
 
 	var failures []error
@@ -56,10 +56,13 @@ func UpdateRouteStops(ctx context.Context) error {
 	}
 
 	// I percorsi inattivi sono ancora in routes e conservano le proprie fermate.
-	_, err := DB_CONTENT.ExecContext(ctx, `DELETE rs FROM routestops AS rs
-		LEFT JOIN routes AS r ON r.rc = rs.rc WHERE r.rc IS NULL`)
+	_, err := DB_CONTENT.ExecContext(ctx, `
+		DELETE rs FROM routestops AS rs
+		LEFT JOIN routes AS r ON r.rc = rs.rc 
+		WHERE r.rc IS NULL
+	`)
 	if err != nil {
-		failures = append(failures, fmt.Errorf("eliminazione delle fermate dei percorsi rimossi: %w", err))
+		failures = append(failures, fmt.Errorf("Eliminazione delle fermate dei percorsi rimossi: %w", err))
 	}
 	return errors.Join(failures...)
 }
@@ -93,17 +96,17 @@ func fetchRouteStops(ctx context.Context, rc string) ([]routeStopRow, error) {
 		} `json:"features"`
 	}
 	if err := json.Unmarshal(body, &waypoints); err != nil {
-		return nil, fmt.Errorf("risposta SETA non valida: %w", err)
+		return nil, fmt.Errorf("Risposta SETA non valida: %w", err)
 	}
 	if waypoints.Features == nil {
-		return nil, errors.New("risposta SETA priva di features")
+		return nil, errors.New("Risposta SETA priva di features")
 	}
 
 	stops := make([]routeStopRow, 0, len(waypoints.Features))
 	for i, feature := range waypoints.Features {
 		stop := feature.Properties
 		if stop.Name == nil || stop.Code == nil || *stop.Code == "" || stop.Order == nil || stop.IsLast == nil {
-			return nil, fmt.Errorf("dati della fermata incompleti nella feature %d", i)
+			return nil, fmt.Errorf("Dati della fermata incompleti nella feature %d", i)
 		}
 		stops = append(stops, routeStopRow{RC: rc, Name: *stop.Name, Code: *stop.Code, Order: *stop.Order, IsLast: *stop.IsLast})
 	}
