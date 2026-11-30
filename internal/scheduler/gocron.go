@@ -1,6 +1,7 @@
 package scheduler
 
 import (
+	"context"
 	"fmt"
 	"setaapi/internal/data"
 	"setaapi/internal/repository"
@@ -24,6 +25,12 @@ func InitScheduler() (gocron.Scheduler, error) {
 	if err != nil {
 		return nil, err
 	}
+	_, err = s.NewJob(gocron.CronJob("CRON_TZ=Europe/Rome 0 0 * * *", false),
+		gocron.NewTask(updateRouteStopsTask), gocron.WithSingletonMode(gocron.LimitModeReschedule))
+	if err != nil {
+		s.Shutdown()
+		return nil, err
+	}
 
 	s.Start()
 	return s, nil
@@ -42,6 +49,15 @@ func updateRoutesTask() {
 func updateRoutesStatusTask() {
 	fmt.Println("Task UpdateRoutesStatus")
 	repository.UpdateRoutesStatus()
+}
+
+func updateRouteStopsTask(ctx context.Context) {
+	fmt.Println("Task UpdateRouteStops")
+	if err := repository.UpdateRouteStops(ctx); err != nil {
+		fmt.Println("UpdateRouteStops error:", err)
+		return
+	}
+	fmt.Println("UpdateRouteStops OK")
 }
 
 func syncVehicleStatusTask() {
