@@ -15,9 +15,9 @@ func InitScheduler() (gocron.Scheduler, error) {
 		return nil, err
 	}
 
-	_, err = s.NewJob(gocron.CronJob("*/20 * * * * *", true), gocron.NewTask(updateStopsTask), gocron.WithSingletonMode(gocron.LimitModeReschedule))
-	_, err = s.NewJob(gocron.CronJob("*/20 * * * * *", true), gocron.NewTask(updateRoutesTask), gocron.WithSingletonMode(gocron.LimitModeReschedule))
-	_, err = s.NewJob(gocron.CronJob("*/20 * * * * *", true), gocron.NewTask(syncAssignmentsTask), gocron.WithSingletonMode(gocron.LimitModeReschedule))
+	_, err = s.NewJob(gocron.CronJob("*/30 * * * * *", true), gocron.NewTask(updateStopsTask), gocron.WithSingletonMode(gocron.LimitModeReschedule))
+	_, err = s.NewJob(gocron.CronJob("*/30 * * * * *", true), gocron.NewTask(updateRoutesTask), gocron.WithSingletonMode(gocron.LimitModeReschedule))
+	_, err = s.NewJob(gocron.CronJob("*/30 * * * * *", true), gocron.NewTask(syncAssignmentsTask), gocron.WithSingletonMode(gocron.LimitModeReschedule))
 	_, err = s.NewJob(gocron.CronJob("0 * * * *", false), gocron.NewTask(syncVehicleStatusTask), gocron.WithSingletonMode(gocron.LimitModeReschedule))
 	_, err = s.NewJob(gocron.CronJob("0 0 * * *", false), gocron.NewTask(updateRoutesStatusTask), gocron.WithSingletonMode(gocron.LimitModeReschedule))
 	_, err = s.NewJob(gocron.CronJob("0 0 * * *", false), gocron.NewTask(emptyAssignmentsTask), gocron.WithSingletonMode(gocron.LimitModeReschedule))
@@ -25,7 +25,7 @@ func InitScheduler() (gocron.Scheduler, error) {
 	if err != nil {
 		return nil, err
 	}
-	_, err = s.NewJob(gocron.CronJob("CRON_TZ=Europe/Rome 0 0 * * *", false),
+	_, err = s.NewJob(gocron.CronJob("CRON_TZ=Europe/Rome * * * * * *", true),
 		gocron.NewTask(updateRouteStopsTask), gocron.WithSingletonMode(gocron.LimitModeReschedule))
 	if err != nil {
 		s.Shutdown()

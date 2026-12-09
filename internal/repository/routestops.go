@@ -14,14 +14,6 @@ import (
 	"slices"
 )
 
-type routeStopRow struct {
-	RC     string `db:"rc"`
-	Name   string `db:"nome_fermata"`
-	Code   string `db:"codice_fermata"`
-	Order  int32  `db:"order"`
-	IsLast bool   `db:"is_last"`
-}
-
 func GetRouteStops(rc string) model.RouteStops {
 	var result []model.RouteStop
 	err := DB_CONTENT.Select(&result, "SELECT nome_fermata, codice_fermata, is_last FROM routestops WHERE rc = ? ORDER BY `order`", rc)
@@ -67,7 +59,7 @@ func UpdateRouteStops(ctx context.Context) error {
 	return errors.Join(failures...)
 }
 
-func fetchRouteStops(ctx context.Context, rc string) ([]routeStopRow, error) {
+func fetchRouteStops(ctx context.Context, rc string) ([]model.RouteStopRow, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, RoutestopsBaseUrl+url.PathEscape(rc), nil)
 	if err != nil {
 		return nil, err
@@ -102,20 +94,20 @@ func fetchRouteStops(ctx context.Context, rc string) ([]routeStopRow, error) {
 		return nil, errors.New("Risposta SETA priva di features")
 	}
 
-	stops := make([]routeStopRow, 0, len(waypoints.Features))
+	stops := make([]model.RouteStopRow, 0, len(waypoints.Features))
 	for i, feature := range waypoints.Features {
 		stop := feature.Properties
 		if stop.Name == nil || stop.Code == nil || *stop.Code == "" || stop.Order == nil || stop.IsLast == nil {
 			return nil, fmt.Errorf("Dati della fermata incompleti nella feature %d", i)
 		}
-		stops = append(stops, routeStopRow{RC: rc, Name: *stop.Name, Code: *stop.Code, Order: *stop.Order, IsLast: *stop.IsLast})
+		stops = append(stops, model.RouteStopRow{RC: rc, Name: *stop.Name, Code: *stop.Code, Order: *stop.Order, IsLast: *stop.IsLast})
 	}
 	// La chiave primaria ammette un solo passaggio per codice: conserva l'ultimo in sequenza.
-	slices.SortStableFunc(stops, func(a, b routeStopRow) int { return cmp.Compare(a.Order, b.Order) })
+	slices.SortStableFunc(stops, func(a, b model.RouteStopRow) int { return cmp.Compare(a.Order, b.Order) })
 	return stops, nil
 }
 
-func replaceRouteStops(ctx context.Context, rc string, stops []routeStopRow) error {
+func replaceRouteStops(ctx context.Context, rc string, stops []model.RouteStopRow) error {
 	tx, err := DB_CONTENT.BeginTxx(ctx, nil)
 	if err != nil {
 		return err
