@@ -20,7 +20,6 @@ type Bus struct {
 	Occupancy_lastupd *string `json:"occupancy_lastupd"`
 	Passenger_number  *int    `json:"passenger_number"`
 	Has_problems      bool    `json:"has_problems"`
-	Has_AEP           bool    `json:"has_AEP"`
 }
 
 func (r BusRaw) ToDomain() Bus {

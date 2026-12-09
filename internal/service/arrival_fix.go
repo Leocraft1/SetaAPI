@@ -77,28 +77,11 @@ func FixArrivals(raw model.ArrivalRaw, problems model.ProblemCodesResponse) mode
 		}
 	}
 
-		// AEP support
-	aep := repository.GetAEP()
-
-	aepMap := make(map[int]bool, len(aep))
-	for _, item := range aep {
-		aepMap[item.Matricola] = item.Has_aep
-	}
-
 	for i := range out.Arrival.Services {
 		vehicle := out.Arrival.Services[i].Vehicle
 
 		if vehicle == "" {
 			continue
-		}
-
-		matricola, err := strconv.Atoi(vehicle)
-		if err != nil {
-			continue
-		}
-
-		if hasAEP, exists := aepMap[matricola]; exists {
-			out.Arrival.Services[i].Has_AEP = hasAEP
 		}
 	}
 

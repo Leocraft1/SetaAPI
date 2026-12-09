@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"setaapi/internal/model"
 )
 
 type query1Result struct {
@@ -35,19 +34,5 @@ func GetModelsDistinct() []string {
 			fmt.Println("[GetModelRampByCode] Errore di lettura db:", err)
 		}
 	}
-	return result
-}
-
-func GetAEP() []model.HasAEP {
-	var result []model.HasAEP
-	err := DB_MEZZI.Select(&result, "SELECT matricola, has_aep FROM mezzi_seta")
-	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			//Do nothing
-		} else {
-			fmt.Println("[GetModelRampByCode] Errore di lettura db:", err)
-		}
-	}
-
 	return result
 }

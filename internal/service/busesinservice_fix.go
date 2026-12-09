@@ -31,14 +31,6 @@ func GetBusesinservice(url string, problemsUrl string) (model.Buses, error) {
 		return model.Buses{}, err
 	}
 
-	// AEP support
-	aepRaw := repository.GetAEP()
-
-	var aepMap = make(map[int]bool)
-	for _, val := range aepRaw {
-		aepMap[val.Matricola] = val.Has_aep
-	}
-
 	var raw model.BusesRaw
 	if err := json.NewDecoder(response.Body).Decode(&raw); err != nil {
 		return model.Buses{}, err
@@ -46,10 +38,10 @@ func GetBusesinservice(url string, problemsUrl string) (model.Buses, error) {
 
 	return FixBusesinservice(raw, model.ProblemCodesResponse{
 		Problems: problems,
-	}, aepMap), nil
+	}), nil
 }
 
-func FixBusesinservice(raw model.BusesRaw, problems model.ProblemCodesResponse, aep map[int]bool) model.Buses {
+func FixBusesinservice(raw model.BusesRaw, problems model.ProblemCodesResponse) model.Buses {
 	var out = parseBuses(raw)
 
 	//Sorts buses
@@ -61,8 +53,6 @@ func FixBusesinservice(raw model.BusesRaw, problems model.ProblemCodesResponse, 
 		fixLineInfo(&val.LineInfo)
 		fixModelAndRamp(val)
 		fixPlate(val)
-		vehicleInt, _ := strconv.ParseInt(val.Vehicle, 0, 64)
-		val.Has_AEP = aep[int(vehicleInt)]
 
 		fixStop(val)
 	}
