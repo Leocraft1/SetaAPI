@@ -52,7 +52,7 @@ func InsertGPSAssignments(new map[string]string) {
 func InsertAssignment(a model.CreateAssignmentRequest) error {
 	//Insert (gps is false) overwriting if vehicle was already set
 	_, err := DB_CONTENT.Exec(
-		`INSERT INTO assignments (vehicle_table, vehicle, is_GPS)
+		`INSERT INTO assignments (vehicle_table, vehicle, is_GPS, added_by)
 		VALUES (?, ?, ?, ?)
 		ON DUPLICATE KEY UPDATE vehicle = VALUES(vehicle), is_GPS = VALUES(is_GPS), added_by = VALUES(added_by)`,
 		a.VehicleTable, a.Vehicle, false, a.AddedBy,
