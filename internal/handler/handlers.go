@@ -446,7 +446,7 @@ func AddAssignmentHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	defer r.Body.Close()
 
-	err := repository.InsertAssignment(req.VehicleTable, req.Vehicle)
+	err := repository.InsertAssignment(req)
 
 	if err != nil {
 		json.NewEncoder(w).Encode(err)
@@ -475,7 +475,7 @@ func UpdateAssignmentHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	defer r.Body.Close()
 
-	err := repository.UpdateAssignment(req.VehicleTable, req.Vehicle)
+	err := repository.UpdateAssignment(req)
 
 	if err != nil {
 		json.NewEncoder(w).Encode(err)

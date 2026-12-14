@@ -38,10 +38,10 @@ func InsertGPSAssignments(new map[string]string) {
 	//Insert (gps is true) overwriting if vehicle was already set
 	for idx, val := range new {
 		_, err := DB_CONTENT.Exec(
-			`INSERT INTO assignments (vehicle_table, vehicle, is_GPS)
-			VALUES (?, ?, ?)
-			ON DUPLICATE KEY UPDATE vehicle = VALUES(vehicle), is_GPS = VALUES(is_GPS)`,
-			idx, val, true,
+			`INSERT INTO assignments (vehicle_table, vehicle, is_GPS, added_by)
+			VALUES (?, ?, ?, ?)
+			ON DUPLICATE KEY UPDATE vehicle = VALUES(vehicle), is_GPS = VALUES(is_GPS), added_by = VALUES(added_by)`,
+			idx, val, true, "AVM",
 		)
 		if err != nil {
 			fmt.Println("InsertGPSAssignments db error:", err)
@@ -49,23 +49,23 @@ func InsertGPSAssignments(new map[string]string) {
 	}
 }
 
-func InsertAssignment(table string, vehicle int) error {
+func InsertAssignment(a model.CreateAssignmentRequest) error {
 	//Insert (gps is false) overwriting if vehicle was already set
 	_, err := DB_CONTENT.Exec(
 		`INSERT INTO assignments (vehicle_table, vehicle, is_GPS)
-		VALUES (?, ?, ?)
-		ON DUPLICATE KEY UPDATE vehicle = VALUES(vehicle), is_GPS = VALUES(is_GPS)`,
-		table, vehicle, false,
+		VALUES (?, ?, ?, ?)
+		ON DUPLICATE KEY UPDATE vehicle = VALUES(vehicle), is_GPS = VALUES(is_GPS), added_by = VALUES(added_by)`,
+		a.VehicleTable, a.Vehicle, false, a.AddedBy,
 	)
 
 	return err
 }
 
-func UpdateAssignment(table string, vehicle int) error {
+func UpdateAssignment(a model.CreateAssignmentRequest) error {
 	//New vehicle for given table
 	_, err := DB_CONTENT.Exec(
-		`UPDATE assignments SET vehicle = ? WHERE vehicle_table = ?`,
-		vehicle, table,
+		`UPDATE assignments SET vehicle = ?, added_by = ? WHERE vehicle_table = ?`,
+		a.Vehicle, a.AddedBy, a.VehicleTable,
 	)
 
 	return err
